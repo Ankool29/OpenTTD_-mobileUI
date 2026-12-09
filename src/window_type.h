@@ -749,6 +749,12 @@ enum class WindowClass : uint16_t {
 	 */
 	Help,
 
+	/**
+	 * Touch construction confirmation bar; %Window numbers:
+	 *   - 0 = #TouchConfirmWidgets
+	 */
+	TouchConfirm,
+
 	Invalid = 0xFFFF, ///< Invalid window.
 };
 

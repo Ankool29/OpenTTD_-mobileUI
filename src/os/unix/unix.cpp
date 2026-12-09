@@ -21,8 +21,12 @@
 #include <signal.h>
 #include <pthread.h>
 
-#ifdef WITH_SDL3
-#include <SDL3/SDL_clipboard.h>
+#ifdef __ANDROID__
+extern "C" void AndroidLogError(const char *message);
+#endif
+
+#ifdef WITH_SDL2
+#include <SDL.h>
 #endif
 
 #ifdef WITH_ICONV
@@ -192,6 +196,11 @@ void ShowInfoI(std::string_view str)
 #if !defined(__APPLE__)
 void ShowOSErrorBox(std::string_view buf, bool)
 {
+#ifdef __ANDROID__
+	/* _Exit() follows immediately on fatal errors, so log synchronously. */
+	std::string message{buf};
+	AndroidLogError(message.c_str());
+#endif
 	/* All unix systems, except OSX. Only use escape codes on a TTY. */
 	if (isatty(fileno(stderr))) {
 		fmt::print(stderr, "\033[1;31mError: {}\033[0;39m\n", buf);
@@ -204,8 +213,8 @@ void ShowOSErrorBox(std::string_view buf, bool)
 #ifndef WITH_COCOA
 std::optional<std::string> GetClipboardContents()
 {
-#ifdef WITH_SDL3
-	if (!SDL_HasClipboardText()) return std::nullopt;
+#ifdef WITH_SDL2
+	if (SDL_HasClipboardText() == SDL_FALSE) return std::nullopt;
 
 	char *clip = SDL_GetClipboardText();
 	if (clip != nullptr) {

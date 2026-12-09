@@ -639,6 +639,7 @@ SettingsContainer &GetSettingsTree()
 				viewports->Add(new SettingEntry("gui.liveries"));
 				viewports->Add(new SettingEntry("construction.train_signal_side"));
 				viewports->Add(new SettingEntry("gui.measure_tooltip"));
+				viewports->Add(new SettingEntry("gui.touch_confirm_build"));
 				viewports->Add(new SettingEntry("gui.loading_indicators"));
 				viewports->Add(new SettingEntry("gui.show_track_reservation"));
 			}

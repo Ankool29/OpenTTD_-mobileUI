@@ -24,7 +24,9 @@ add_subdirectory(saveload)
 add_subdirectory(sound)
 add_subdirectory(spriteloader)
 add_subdirectory(table)
-add_subdirectory(tests)
+if(NOT ANDROID)
+    add_subdirectory(tests)
+endif()
 add_subdirectory(timer)
 add_subdirectory(video)
 add_subdirectory(widgets)
@@ -543,6 +545,10 @@ add_files(
     timetable_gui.cpp
     toolbar_gui.cpp
     toolbar_gui.h
+    touch_confirm.h
+    touch_confirm_gui.cpp
+    touch_input.cpp
+    touch_input.h
     town.h
     town_cmd.cpp
     town_cmd.h

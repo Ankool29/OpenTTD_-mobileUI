@@ -19,6 +19,7 @@
 #include "../fileio_func.h"
 #include "../framerate_type.h"
 #include "../window_func.h"
+#include "../touch_input.h"
 #include "sdl3_v.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_events.h>
@@ -27,6 +28,10 @@
 #ifdef __EMSCRIPTEN__
 #	include <emscripten.h>
 #	include <emscripten/html5.h>
+#endif
+
+#ifdef __ANDROID__
+extern "C" void AndroidStartupMarkComplete();
 #endif
 
 #include "../safeguards.h"
@@ -453,7 +458,43 @@ bool VideoDriver_SDL_Base::PollEvent()
 
 	if (!SDL_PollEvent(&ev)) return false;
 
+	/* Fingers are handled by the touch layer; ignore any mouse emulation of them. */
 	switch (ev.type) {
+		case SDL_EVENT_MOUSE_MOTION:
+			if (ev.motion.which == SDL_TOUCH_MOUSEID) return true;
+			break;
+		case SDL_EVENT_MOUSE_BUTTON_DOWN:
+		case SDL_EVENT_MOUSE_BUTTON_UP:
+			if (ev.button.which == SDL_TOUCH_MOUSEID) return true;
+			break;
+		case SDL_EVENT_MOUSE_WHEEL:
+			if (ev.wheel.which == SDL_TOUCH_MOUSEID) return true;
+			break;
+		default:
+			break;
+	}
+
+	switch (ev.type) {
+		case SDL_EVENT_FINGER_DOWN:
+		case SDL_EVENT_FINGER_MOTION:
+		case SDL_EVENT_FINGER_UP: {
+			int x = static_cast<int>(ev.tfinger.x * _screen.width);
+			int y = static_cast<int>(ev.tfinger.y * _screen.height);
+			uint64_t finger = static_cast<uint64_t>(ev.tfinger.fingerID);
+			if (ev.type == SDL_EVENT_FINGER_DOWN) {
+				TouchFingerDown(finger, x, y);
+			} else if (ev.type == SDL_EVENT_FINGER_MOTION) {
+				TouchFingerMove(finger, x, y);
+			} else {
+				TouchFingerUp(finger, x, y);
+			}
+			break;
+		}
+
+		case SDL_EVENT_FINGER_CANCELED:
+			TouchCancelAll();
+			break;
+
 		case SDL_EVENT_MOUSE_MOTION: {
 			int32_t x = ev.motion.x;
 			int32_t y = ev.motion.y;
@@ -658,6 +699,10 @@ std::optional<std::string_view> VideoDriver_SDL_Base::Start(const StringList &pa
 {
 	if (BlitterFactory::GetCurrentBlitter()->GetScreenDepth() == 0) return "Only real blitters supported";
 
+	/* The touch layer turns fingers into gestures itself. */
+	SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
+	SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
+
 	auto error = this->Initialize();
 	if (error) return error;
 
@@ -727,6 +772,8 @@ void VideoDriver_SDL_Base::InputLoop()
 	_dirkeys.Set(DirectionKey::Down, key_states[SDL_SCANCODE_DOWN]);
 
 	if (old_ctrl_pressed != IsCtrlPressed()) HandleCtrlChanged();
+
+	TouchTick();
 }
 
 /** Run a single tick of the game/main loop. */
@@ -768,6 +815,9 @@ void VideoDriver_SDL_Base::LoopOnce()
 
 void VideoDriver_SDL_Base::MainLoop()
 {
+#ifdef __ANDROID__
+	AndroidStartupMarkComplete();
+#endif
 #ifdef __EMSCRIPTEN__
 	/* Run the main loop event-driven, based on RequestAnimationFrame. */
 	emscripten_set_main_loop_arg(&this->EmscriptenLoop, this, 0, 1);

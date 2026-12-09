@@ -17,6 +17,7 @@
 #include "core/backup_type.hpp"
 #include "misc/endian_buffer.hpp"
 #include "tile_map.h"
+#include "touch_confirm.h"
 
 /**
  * Define a default return value for a failed command.
@@ -327,6 +328,18 @@ protected:
 	{
 		/* Do not even think about executing out-of-bounds tile-commands. */
 		if (tile != 0 && (tile >= Map::Size() || (!IsValidTile(tile) && !GetCommandFlags<Tcmd>().Test(CommandFlag::AllTiles)))) return false;
+
+		/* Construction made with a finger is shown to the player first and only executed once confirmed. */
+		if constexpr (CommandTraits<Tcmd>::type == CommandType::LandscapeConstruction) {
+			if (my_cmd && !network_command && IsTouchCaptureActive()) {
+				if constexpr (GetCommandFlags<Tcmd>().Test(CommandFlag::ClientID)) SetClientIds(args, std::index_sequence_for<Targs...>{});
+				Tret estimate = Execute(err_message, nullptr, my_cmd, true, false, tile, args);
+				TouchCaptureCommand(std::move(ExtractCommandCost(estimate)), [err_message, callback, tile, args]() {
+					return InternalPost(err_message, callback, true, false, tile, args);
+				});
+				return false;
+			}
+		}
 
 		auto [err, estimate_only, only_sending] = InternalPostBefore(Tcmd, GetCommandFlags<Tcmd>(), tile, err_message, network_command);
 		if (err) return false;

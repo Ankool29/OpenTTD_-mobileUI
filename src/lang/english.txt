@@ -1738,6 +1738,8 @@ STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT_HELPTEXT         :Choose selectio
 
 STR_CONFIG_SETTING_MEASURE_TOOLTIP                              :Show a measurement tooltip when using various build-tools: {STRING2}
 STR_CONFIG_SETTING_MEASURE_TOOLTIP_HELPTEXT                     :Display tile-distances and height differences when dragging during construction operations
+STR_CONFIG_SETTING_TOUCH_CONFIRM_BUILD                          :Confirm construction made with a finger: {STRING2}
+STR_CONFIG_SETTING_TOUCH_CONFIRM_BUILD_HELPTEXT                 :On a touch screen, show the selection and its estimated cost and wait for the Build button before constructing or demolishing anything
 
 STR_CONFIG_SETTING_LIVERIES                                     :Show vehicle-type specific liveries: {STRING2}
 STR_CONFIG_SETTING_LIVERIES_HELPTEXT                            :Control usage of vehicle-type specific liveries for vehicles (in contrary to company specific)
@@ -5085,6 +5087,15 @@ STR_FEEDER                                                      :{YELLOW}Transfe
 STR_FEEDER_INCOME                                               :{YELLOW}Transfer: {CURRENCY_LONG}{WHITE} / {GREEN}Income: {CURRENCY_LONG}
 STR_FEEDER_COST                                                 :{YELLOW}Transfer: {CURRENCY_LONG}{WHITE} / {RED}Cost: {CURRENCY_LONG}
 STR_MESSAGE_ESTIMATED_COST                                      :{WHITE}Estimated Cost: {CURRENCY_LONG}
+
+# Touch construction confirmation
+STR_TOUCH_CONFIRM_CANCEL                                        :{BLACK}Cancel
+STR_TOUCH_CONFIRM_CANCEL_TOOLTIP                                :{BLACK}Forget this construction, keep the tool selected
+STR_TOUCH_CONFIRM_BUILD                                         :{BLACK}Build
+STR_TOUCH_CONFIRM_BUILD_TOOLTIP                                 :{BLACK}Build what is highlighted on the map
+STR_TOUCH_CONFIRM_COST                                          :{WHITE}Cost: {CURRENCY_LONG}
+STR_TOUCH_CONFIRM_INCOME                                        :{WHITE}Income: {CURRENCY_LONG}
+STR_TOUCH_CONFIRM_ERROR                                         :{RED}{RAW_STRING}
 STR_MESSAGE_ESTIMATED_INCOME                                    :{WHITE}Estimated Income: {CURRENCY_LONG}
 
 # Saveload messages

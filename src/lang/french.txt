@@ -1728,6 +1728,8 @@ STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT_HELPTEXT         :Choisir le comp
 
 STR_CONFIG_SETTING_MEASURE_TOOLTIP                              :Montrer une infobulle de mesure lors de l'utilisation de divers outils de construction{NBSP}: {STRING}
 STR_CONFIG_SETTING_MEASURE_TOOLTIP_HELPTEXT                     :Affiche les distances et les différences de hauteur lors des opérations de construction
+STR_CONFIG_SETTING_TOUCH_CONFIRM_BUILD                          :Confirmer les constructions faites au doigt{NBSP}: {STRING2}
+STR_CONFIG_SETTING_TOUCH_CONFIRM_BUILD_HELPTEXT                 :Sur écran tactile, affiche la sélection et son coût estimé, et attend le bouton Construire avant de construire ou de démolir
 
 STR_CONFIG_SETTING_LIVERIES                                     :Affichage des livrées spécifiques aux types de véhicules{NBSP}: {STRING}
 STR_CONFIG_SETTING_LIVERIES_HELPTEXT                            :Contrôle l'utilisation des livrées spécifiques au type de véhicule (ou, au contraire, celles spécifiques à la compagnie)
@@ -5059,6 +5061,15 @@ STR_FEEDER                                                      :{YELLOW}Transfe
 STR_FEEDER_INCOME                                               :{YELLOW}Transfert{NBSP}: {CURRENCY_LONG}{WHITE} / {GREEN}Revenu{NBSP}: {CURRENCY_LONG}
 STR_FEEDER_COST                                                 :{YELLOW}Transfert{NBSP}: {CURRENCY_LONG}{WHITE} / {RED}Coût{NBSP}: {CURRENCY_LONG}
 STR_MESSAGE_ESTIMATED_COST                                      :{WHITE}Coût estimé{NBSP}: {CURRENCY_LONG}
+
+# Touch construction confirmation
+STR_TOUCH_CONFIRM_CANCEL                                        :{BLACK}Annuler
+STR_TOUCH_CONFIRM_CANCEL_TOOLTIP                                :{BLACK}Oublier cette construction en gardant l'outil sélectionné
+STR_TOUCH_CONFIRM_BUILD                                         :{BLACK}Construire
+STR_TOUCH_CONFIRM_BUILD_TOOLTIP                                 :{BLACK}Construire ce qui est surligné sur la carte
+STR_TOUCH_CONFIRM_COST                                          :{WHITE}Coût{NBSP}: {CURRENCY_LONG}
+STR_TOUCH_CONFIRM_INCOME                                        :{WHITE}Gain{NBSP}: {CURRENCY_LONG}
+STR_TOUCH_CONFIRM_ERROR                                         :{RED}{RAW_STRING}
 STR_MESSAGE_ESTIMATED_INCOME                                    :{WHITE}Revenu estimé{NBSP}: {CURRENCY_LONG}
 
 # Saveload messages
