@@ -49,6 +49,7 @@
 
 #if defined(WITH_ZLIB)
 #include "network/network_content.h"
+#include "touch_input.h"
 #endif /* WITH_ZLIB */
 
 #include "table/strings.h"
@@ -1769,6 +1770,38 @@ static bool ConAlias(std::span<std::string_view> argv)
 }
 
 /** Make a screenshot. @copydoc IConsoleCmdProc */
+/**
+ * Simulate a finger, to test touch gestures without a touch screen.
+ * @param argv Arguments: down|move|up, finger, x, y; or tick.
+ * @return True when the command was understood.
+ */
+static bool ConTouch(std::span<std::string_view> argv)
+{
+	if (argv.empty()) {
+		IConsolePrint(CC_HELP, "Simulate a finger. Usage: 'touch <down|move|up> <finger> <x> <y>' or 'touch tick'.");
+		return true;
+	}
+	if (argv.size() == 2 && argv[1] == "tick") {
+		TouchTick();
+		return true;
+	}
+	if (argv.size() != 5) return false;
+	auto finger = ParseType<uint64_t>(argv[2]);
+	auto x = ParseType<int>(argv[3]);
+	auto y = ParseType<int>(argv[4]);
+	if (!finger.has_value() || !x.has_value() || !y.has_value()) return false;
+	if (argv[1] == "down") {
+		TouchFingerDown(*finger, *x, *y);
+	} else if (argv[1] == "move") {
+		TouchFingerMove(*finger, *x, *y);
+	} else if (argv[1] == "up") {
+		TouchFingerUp(*finger, *x, *y);
+	} else {
+		return false;
+	}
+	return true;
+}
+
 static bool ConScreenShot(std::span<std::string_view> argv)
 {
 	if (argv.empty()) {
@@ -2984,6 +3017,7 @@ void IConsoleStdLibRegister()
 	IConsole::CmdRegister("reset_enginepool",        ConResetEnginePool,  ConHookNoNetwork);
 	IConsole::CmdRegister("return",                  ConReturn);
 	IConsole::CmdRegister("screenshot",              ConScreenShot);
+	IConsole::CmdRegister("touch",                   ConTouch);
 	IConsole::CmdRegister("script",                  ConScript);
 	IConsole::CmdRegister("zoomto",                  ConZoomToLevel);
 	IConsole::CmdRegister("scrollto",                ConScrollToTile);

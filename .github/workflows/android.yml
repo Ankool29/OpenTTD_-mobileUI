@@ -157,14 +157,15 @@ jobs:
 
       - name: Build APK
         env:
-          VERSION_CODE: ${{ 1000 + github.run_number }}
-          VERSION_NAME: ${{ format('2.0-dev.{0}', github.run_number) }}
           ANDROID_KEYSTORE_FILE: ${{ secrets.ANDROID_KEYSTORE_FILE }}
           ANDROID_KEYSTORE_TYPE: ${{ secrets.ANDROID_KEYSTORE_TYPE }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle -p android assembleRelease --no-daemon --stacktrace
+        run: |
+          export VERSION_CODE=$((1000 + ${{ github.run_number }}))
+          export VERSION_NAME="2.0-dev.${{ github.run_number }}"
+          gradle -p android assembleRelease --no-daemon --stacktrace
 
       - name: Collect APK
         run: |
