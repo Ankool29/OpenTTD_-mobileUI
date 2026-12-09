@@ -31,5 +31,6 @@ void TouchCancelAll();
 void TouchTick();
 bool TouchIsActive();
 void TouchQueueTestLine(std::string_view line);
+uint GetTouchTargetSize();
 
 #endif /* TOUCH_INPUT_H */

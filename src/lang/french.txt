@@ -1730,6 +1730,10 @@ STR_CONFIG_SETTING_MEASURE_TOOLTIP                              :Montrer une inf
 STR_CONFIG_SETTING_MEASURE_TOOLTIP_HELPTEXT                     :Affiche les distances et les différences de hauteur lors des opérations de construction
 STR_CONFIG_SETTING_TOUCH_CONFIRM_BUILD                          :Confirmer les constructions faites au doigt{NBSP}: {STRING2}
 STR_CONFIG_SETTING_TOUCH_CONFIRM_BUILD_HELPTEXT                 :Sur écran tactile, affiche la sélection et son coût estimé, et attend le bouton Construire avant de construire ou de démolir
+STR_CONFIG_SETTING_TOUCH_TARGET_SIZE                            :Taille minimale des boutons pour les doigts{NBSP}: {STRING2}
+STR_CONFIG_SETTING_TOUCH_TARGET_SIZE_HELPTEXT                   :Agrandit les boutons, barres de titre et lignes des menus déroulants à au moins cette taille, pour les toucher facilement sur un écran tactile. La taille suit celle de l'interface
+STR_CONFIG_SETTING_TOUCH_TARGET_SIZE_VALUE                      :{COMMA} pixel{P "" s}
+STR_CONFIG_SETTING_TOUCH_TARGET_SIZE_OFF                        :Désactivé
 
 STR_CONFIG_SETTING_LIVERIES                                     :Affichage des livrées spécifiques aux types de véhicules{NBSP}: {STRING}
 STR_CONFIG_SETTING_LIVERIES_HELPTEXT                            :Contrôle l'utilisation des livrées spécifiques au type de véhicule (ou, au contraire, celles spécifiques à la compagnie)

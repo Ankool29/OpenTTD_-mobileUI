@@ -20,6 +20,9 @@
 #include "openttd.h"
 #include "progress.h"
 #include "zoom_func.h"
+#include "settings_type.h"
+#include "widgets/smallmap_widget.h"
+#include "core/math_func.hpp"
 #include "console_func.h"
 #include "core/string_consumer.hpp"
 
@@ -47,6 +50,7 @@ enum class TouchTarget : uint8_t {
 	MapTool, ///< A viewport while a construction/selection tool is active.
 	Ui, ///< Any other part of a window.
 	UiList, ///< A widget with an attached scrollbar (lists).
+	UiBody, ///< A part of a window that does nothing when dragged (background, frames, labels): dragging moves the window.
 };
 
 /** What the gesture currently does. */
@@ -55,6 +59,7 @@ enum class TouchState : uint8_t {
 	Undecided, ///< One finger is down, nothing sent to the game yet.
 	MapPan, ///< One finger drags the map.
 	ListScroll, ///< One finger scrolls a list.
+	WindowMove, ///< One finger moves a window.
 	MouseDrag, ///< The left mouse button is held down for the finger (window drag, slider, scrollbar).
 	ToolDrag, ///< The left mouse button is held down on the map with a tool (drawing).
 	TwoFingers, ///< Pan and pinch zoom.
@@ -202,6 +207,30 @@ static void PanWindow(Window *w, int dx, int dy)
 	_cursor.fix_at = false;
 }
 
+/**
+ * Move a window with a finger. Unlike dragging the title bar, the window may go partly
+ * off screen, so the bottom of a window taller than the screen can be reached.
+ * @param w The window.
+ * @param dx Finger movement.
+ * @param dy Finger movement.
+ */
+static void MoveWindowWithFinger(Window *w, int dx, int dy)
+{
+	if (w == nullptr || (dx == 0 && dy == 0)) return;
+	const int keep = std::max<int>(GetTouchTargetSize(), ScaleGUITrad(24));
+	int nx = Clamp(w->left + dx, keep - w->width, _screen.width - keep);
+	int ny = Clamp(w->top + dy, keep - w->height, _screen.height - keep);
+
+	w->SetDirty();
+	if (w->viewport != nullptr) {
+		w->viewport->left += nx - w->left;
+		w->viewport->top += ny - w->top;
+	}
+	w->left = nx;
+	w->top = ny;
+	w->SetDirty();
+}
+
 /** Can this window be panned and zoomed with fingers? */
 static bool IsPannable(const Window *w)
 {
@@ -260,6 +289,18 @@ static void ClassifyTarget(Point pt)
 	_target = TouchTarget::Ui;
 	if (w->nested_root == nullptr) return;
 	NWidgetCore *nwid = w->nested_root->GetWidgetFromPos(pt.x - w->left, pt.y - w->top);
+
+	/* The small map follows the finger like the main map. */
+	if (w->window_class == WindowClass::SmallMap && nwid != nullptr && nwid->GetIndex() == WID_SM_MAP) {
+		_target = TouchTarget::Map;
+		return;
+	}
+
+	/* Inert parts of a window: dragging them moves the window. */
+	bool movable = w->window_class != WindowClass::MainToolbar && w->window_class != WindowClass::Statusbar && w->window_class != WindowClass::MainWindow;
+	if (movable && (nwid == nullptr || ((nwid->type == WWT_PANEL || nwid->type == WWT_FRAME || nwid->type == WWT_LABEL || nwid->type == WWT_TEXT) && nwid->GetScrollbarIndex() == INVALID_WIDGET))) {
+		_target = TouchTarget::UiBody;
+	}
 	if (nwid != nullptr && nwid->GetScrollbarIndex() != INVALID_WIDGET && nwid->GetIndex() >= 0) {
 		const Scrollbar *sb = w->GetScrollbar(nwid->GetScrollbarIndex());
 		/* Only lists that actually scroll vertically. */
@@ -284,6 +325,11 @@ static void StartDrag(Point pt)
 		case TouchTarget::UiList:
 			_state = TouchState::ListScroll;
 			ScrollList(pt.y - f.start.y);
+			break;
+
+		case TouchTarget::UiBody:
+			_state = TouchState::WindowMove;
+			MoveWindowWithFinger(TargetWindow(), pt.x - f.start.x, pt.y - f.start.y);
 			break;
 
 		case TouchTarget::MapTool:
@@ -321,6 +367,7 @@ static void Tap(Point pt)
 		case TouchTarget::Map:
 		case TouchTarget::Ui:
 		case TouchTarget::UiList:
+		case TouchTarget::UiBody:
 			SendMove(pt);
 			SendLeftDown();
 			SendLeftUp();
@@ -350,6 +397,7 @@ static void LongPress()
 
 		case TouchTarget::Ui:
 		case TouchTarget::UiList:
+		case TouchTarget::UiBody:
 			/* Right click shows the help tooltip of buttons. */
 			_state = TouchState::Ignore;
 			SendMove(pt);
@@ -478,6 +526,10 @@ void TouchFingerMove(uint64_t finger, int x, int y)
 			ScrollList(pt.y - previous.y);
 			break;
 
+		case TouchState::WindowMove:
+			MoveWindowWithFinger(TargetWindow(), pt.x - previous.x, pt.y - previous.y);
+			break;
+
 		case TouchState::MouseDrag:
 		case TouchState::ToolDrag:
 			SendMove(pt);
@@ -588,6 +640,16 @@ void TouchTick()
 		return;
 	}
 	if (held >= LONG_PRESS_TIME) LongPress();
+}
+
+/**
+ * Minimum size of anything meant to be touched (buttons, list entries), in screen pixels.
+ * @return The size, 0 when touch sizing is off.
+ */
+uint GetTouchTargetSize()
+{
+	uint size = _settings_client.gui.touch_target_size;
+	return size == 0 ? 0 : ScaleGUITrad(size);
 }
 
 /**

@@ -407,6 +407,12 @@ static void ZoomMinMaxChanged(int32_t)
 	}
 }
 
+/** The minimum size of touch targets changed: lay out every window again. */
+static void TouchTargetSizeChanged(int32_t)
+{
+	ReInitAllWindows(false);
+}
+
 static void SpriteZoomMinChanged(int32_t)
 {
 	GfxClearSpriteCache();

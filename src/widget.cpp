@@ -25,6 +25,8 @@
 #include "table/strings.h"
 #include "table/string_colours.h"
 
+#include "touch_input.h"
+
 #include "safeguards.h"
 
 WidgetDimensions WidgetDimensions::scaled = {};
@@ -3001,6 +3003,41 @@ void NWidgetLeaf::SetupSmallestSize(Window *w)
 	}
 
 	if (this->index >= 0) w->UpdateWidgetSize(this->index, size, padding, fill, resize);
+
+	/* Make anything meant to be pressed big enough for a finger. */
+	if (uint touch = GetTouchTargetSize(); touch > 0) {
+		switch (this->type) {
+			case WWT_CAPTION:
+			case WWT_DROPDOWN:
+			case WWT_EDITBOX:
+				size.height = std::max(size.height, touch);
+				break;
+
+			case WWT_PUSHBTN:
+			case WWT_IMGBTN:
+			case WWT_PUSHIMGBTN:
+			case WWT_IMGBTN_2:
+			case WWT_ARROWBTN:
+			case WWT_PUSHARROWBTN:
+			case WWT_TEXTBTN:
+			case WWT_PUSHTXTBTN:
+			case WWT_TEXTBTN_2:
+			case WWT_BOOLBTN:
+			case WWT_IMGTEXTBTN:
+			case WWT_CLOSEBOX:
+			case WWT_DEBUGBOX:
+			case WWT_SHADEBOX:
+			case WWT_DEFSIZEBOX:
+			case WWT_STICKYBOX:
+			case NWID_BUTTON_DROPDOWN:
+				size.width = std::max(size.width, touch);
+				size.height = std::max(size.height, touch);
+				break;
+
+			default:
+				break;
+		}
+	}
 
 	this->smallest_x = size.width;
 	this->smallest_y = size.height;

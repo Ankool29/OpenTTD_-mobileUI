@@ -231,6 +231,7 @@ struct GUISettings {
 	uint8_t smallmap_land_colour; ///< colour used for land and heightmap at the smallmap
 	uint8_t linkgraph_colours; ///< linkgraph overlay colours
 	ViewportScrollMode scroll_mode; ///< viewport scroll mode
+	uint8_t touch_target_size; ///< minimum size of buttons and list items, in unscaled GUI pixels (0 = off)
 	bool touch_confirm_build; ///< ask for confirmation before executing construction made with a finger
 	bool smooth_scroll; ///< smooth scroll viewports
 	bool measure_tooltip; ///< show a permanent tooltip when dragging tools

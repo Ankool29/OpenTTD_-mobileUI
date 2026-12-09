@@ -1740,6 +1740,10 @@ STR_CONFIG_SETTING_MEASURE_TOOLTIP                              :Show a measurem
 STR_CONFIG_SETTING_MEASURE_TOOLTIP_HELPTEXT                     :Display tile-distances and height differences when dragging during construction operations
 STR_CONFIG_SETTING_TOUCH_CONFIRM_BUILD                          :Confirm construction made with a finger: {STRING2}
 STR_CONFIG_SETTING_TOUCH_CONFIRM_BUILD_HELPTEXT                 :On a touch screen, show the selection and its estimated cost and wait for the Build button before constructing or demolishing anything
+STR_CONFIG_SETTING_TOUCH_TARGET_SIZE                            :Minimum size of buttons for fingers: {STRING2}
+STR_CONFIG_SETTING_TOUCH_TARGET_SIZE_HELPTEXT                   :Make buttons, window title bars and drop-down list entries at least this big, so they are easy to hit on a touch screen. The size grows with the interface size
+STR_CONFIG_SETTING_TOUCH_TARGET_SIZE_VALUE                      :{COMMA} pixel{P "" s}
+STR_CONFIG_SETTING_TOUCH_TARGET_SIZE_OFF                        :Off
 
 STR_CONFIG_SETTING_LIVERIES                                     :Show vehicle-type specific liveries: {STRING2}
 STR_CONFIG_SETTING_LIVERIES_HELPTEXT                            :Control usage of vehicle-type specific liveries for vehicles (in contrary to company specific)

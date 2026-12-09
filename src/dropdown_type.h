@@ -17,6 +17,7 @@
 #include "gfx_type.h"
 #include "palette_func.h"
 #include "window_gui.h"
+#include "touch_input.h"
 
 /**
  * Base list item class from which others are derived.
@@ -47,7 +48,7 @@ public:
 	 * The height of this item.
 	 * @return The height.
 	 */
-	virtual uint Height() const { return 0; }
+	virtual uint Height() const { return this->Selectable() ? GetTouchTargetSize() : 0; }
 
 	/**
 	 * The width of this item.
