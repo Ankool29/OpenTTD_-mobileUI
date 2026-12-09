@@ -22,6 +22,7 @@
 #define TOUCH_INPUT_H
 
 #include <cstdint>
+#include <string_view>
 
 void TouchFingerDown(uint64_t finger, int x, int y);
 void TouchFingerMove(uint64_t finger, int x, int y);
@@ -29,5 +30,6 @@ void TouchFingerUp(uint64_t finger, int x, int y);
 void TouchCancelAll();
 void TouchTick();
 bool TouchIsActive();
+void TouchQueueTestLine(std::string_view line);
 
 #endif /* TOUCH_INPUT_H */

@@ -1778,11 +1778,21 @@ static bool ConAlias(std::span<std::string_view> argv)
 static bool ConTouch(std::span<std::string_view> argv)
 {
 	if (argv.empty()) {
-		IConsolePrint(CC_HELP, "Simulate a finger. Usage: 'touch <down|move|up> <finger> <x> <y>' or 'touch tick'.");
+		IConsolePrint(CC_HELP, "Simulate a finger. Usage: 'touch <down|move|up> <finger> <x> <y>', 'touch tick' or 'touch queue <console line | wait N>'.");
 		return true;
 	}
 	if (argv.size() == 2 && argv[1] == "tick") {
 		TouchTick();
+		return true;
+	}
+	if (argv.size() >= 3 && argv[1] == "queue") {
+		/* Everything after "queue" is one console line, run on a later frame. */
+		std::string line;
+		for (size_t i = 2; i < argv.size(); i++) {
+			if (!line.empty()) line += ' ';
+			line += argv[i];
+		}
+		TouchQueueTestLine(line);
 		return true;
 	}
 	if (argv.size() != 5) return false;

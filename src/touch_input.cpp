@@ -20,8 +20,11 @@
 #include "openttd.h"
 #include "progress.h"
 #include "zoom_func.h"
+#include "console_func.h"
+#include "core/string_consumer.hpp"
 
 #include <chrono>
+#include <deque>
 #include <cmath>
 
 #include "safeguards.h"
@@ -539,9 +542,38 @@ void TouchCancelAll()
 	_target_class = WindowClass::Invalid;
 }
 
+static std::deque<std::string> _touch_test_queue; ///< Console lines replayed one per frame, for testing gestures.
+static int _touch_test_wait = 0; ///< Frames to wait before the next queued line.
+
+/**
+ * Queue a console line to run on a later frame (testing aid: lets the screen redraw between simulated fingers).
+ * @param line The console line, or "wait <frames>".
+ */
+void TouchQueueTestLine(std::string_view line)
+{
+	_touch_test_queue.emplace_back(line);
+}
+
+static void RunTouchTestQueue()
+{
+	if (_touch_test_wait > 0) {
+		_touch_test_wait--;
+		return;
+	}
+	if (_touch_test_queue.empty()) return;
+	std::string line = std::move(_touch_test_queue.front());
+	_touch_test_queue.pop_front();
+	if (line.starts_with("wait ")) {
+		_touch_test_wait = ParseInteger<int>(std::string_view(line).substr(5)).value_or(0);
+		return;
+	}
+	IConsoleCmdExec(line);
+}
+
 /** Time based gestures; call regularly. */
 void TouchTick()
 {
+	RunTouchTestQueue();
 	if (_state != TouchState::Undecided || _finger_count != 1) return;
 
 	auto held = TouchClock::now() - _down_time;

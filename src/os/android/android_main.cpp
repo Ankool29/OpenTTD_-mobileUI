@@ -16,6 +16,7 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL_system.h>
 #include <SDL3/SDL_version.h>
+#include <SDL3/SDL_locale.h>
 
 #include <android/log.h>
 #include <dlfcn.h>
@@ -252,6 +253,20 @@ int main(int argc, char *argv[])
 		setenv("TMPDIR", internal_storage, 1);
 	}
 	AndroidLog(fmt::format("HOME={}", getenv("HOME") != nullptr ? getenv("HOME") : "(unset)"));
+
+	/* OpenTTD picks its first language from LANG; Android does not set it, so use the phone's language. */
+	if (getenv("LANG") == nullptr) {
+		int count = 0;
+		SDL_Locale **locales = SDL_GetPreferredLocales(&count);
+		if (locales != nullptr && count > 0 && locales[0]->language != nullptr) {
+			std::string lang = locales[0]->language;
+			if (locales[0]->country != nullptr) lang += fmt::format("_{}", locales[0]->country);
+			lang += ".UTF-8";
+			setenv("LANG", lang.c_str(), 1);
+			AndroidLog(fmt::format("LANG={}", lang));
+		}
+		SDL_free(locales);
+	}
 
 	/* Make sure our arguments contain only valid UTF-8 characters. */
 	std::vector<std::string_view> params;
