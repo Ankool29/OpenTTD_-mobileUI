@@ -666,6 +666,11 @@ public:
 	void SetClicked(int clicked);
 	void SetCount(int count);
 	void SetScrollbar(Scrollbar *sb);
+	/**
+	 * Get the scrollbar that scrolls this matrix.
+	 * @return The scrollbar, or \c nullptr.
+	 */
+	inline Scrollbar *GetScrollbar() const { return this->sb; }
 	int GetCurrentElement() const;
 
 	void SetupSmallestSize(Window *w) override;
@@ -820,6 +825,12 @@ public:
 	{
 		return this->is_vertical;
 	}
+
+	/**
+	 * Get the distance scrolled by one step.
+	 * @return 1 for lists scrolled by row, more for contents scrolled by pixel.
+	 */
+	inline size_type GetStepSize() const { return this->stepsize; }
 
 	/**
 	 * Set the distance to scroll when using the buttons or the wheel.

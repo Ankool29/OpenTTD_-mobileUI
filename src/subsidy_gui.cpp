@@ -134,9 +134,9 @@ struct SubsidyListWindow : Window {
 		if (widget != WID_SUL_PANEL) return;
 		Dimension d = maxdim(GetStringBoundingBox(STR_SUBSIDIES_OFFERED_TITLE), GetStringBoundingBox(STR_SUBSIDIES_SUBSIDISED_TITLE));
 
-		fill.height = resize.height = GetCharacterHeight(FontSize::Normal);
+		fill.height = resize.height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal));
 
-		d.height *= 5;
+		d.height = resize.height * 5;
 		d.width += WidgetDimensions::scaled.framerect.Horizontal();
 		d.height += WidgetDimensions::scaled.framerect.Vertical();
 		size = maxdim(size, d);
@@ -158,13 +158,15 @@ struct SubsidyListWindow : Window {
 		TimerGameEconomy::YearMonthDay ymd = TimerGameEconomy::ConvertDateToYMD(TimerGameEconomy::date);
 
 		Rect tr = r.Shrink(WidgetDimensions::scaled.framerect);
+		const int row_height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal));
+		tr.top += (row_height - GetCharacterHeight(FontSize::Normal)) / 2;
 		Rect sr = tr.Indent(this->cargo_icon_size.width + WidgetDimensions::scaled.hsep_normal, _current_text_dir == TD_RTL);
 
 		int pos = -this->vscroll->GetPosition();
 		const int cap = this->vscroll->GetCapacity();
 
 		/* Section for drawing the offered subsidies */
-		if (IsInsideMM(pos, 0, cap)) DrawString(tr.left, tr.right, tr.top + pos * GetCharacterHeight(FontSize::Normal), STR_SUBSIDIES_OFFERED_TITLE);
+		if (IsInsideMM(pos, 0, cap)) DrawString(tr.left, tr.right, tr.top + pos * row_height, STR_SUBSIDIES_OFFERED_TITLE);
 		pos++;
 
 		uint num = 0;
@@ -188,8 +190,8 @@ struct SubsidyListWindow : Window {
 							TimerGameEconomy::date.base() - ymd.day + s->remaining * 32);
 					}
 
-					DrawCargoIcon(tr, pos * GetCharacterHeight(FontSize::Normal), s->cargo_type);
-					DrawString(sr.left, sr.right, sr.top + pos * GetCharacterHeight(FontSize::Normal), text);
+					DrawCargoIcon(tr, pos * row_height, s->cargo_type);
+					DrawString(sr.left, sr.right, sr.top + pos * row_height, text);
 				}
 				pos++;
 				num++;
@@ -197,13 +199,13 @@ struct SubsidyListWindow : Window {
 		}
 
 		if (num == 0) {
-			if (IsInsideMM(pos, 0, cap)) DrawString(tr.left, tr.right, tr.top + pos * GetCharacterHeight(FontSize::Normal), STR_SUBSIDIES_NONE);
+			if (IsInsideMM(pos, 0, cap)) DrawString(tr.left, tr.right, tr.top + pos * row_height, STR_SUBSIDIES_NONE);
 			pos++;
 		}
 
 		/* Section for drawing the already granted subsidies */
 		pos++;
-		if (IsInsideMM(pos, 0, cap)) DrawString(tr.left, tr.right, tr.top + pos * GetCharacterHeight(FontSize::Normal), STR_SUBSIDIES_SUBSIDISED_TITLE);
+		if (IsInsideMM(pos, 0, cap)) DrawString(tr.left, tr.right, tr.top + pos * row_height, STR_SUBSIDIES_SUBSIDISED_TITLE);
 		pos++;
 		num = 0;
 
@@ -229,8 +231,8 @@ struct SubsidyListWindow : Window {
 					}
 
 					/* Displays the two connected stations */
-					DrawCargoIcon(tr, pos * GetCharacterHeight(FontSize::Normal), s->cargo_type);
-					DrawString(sr.left, sr.right, sr.top + pos * GetCharacterHeight(FontSize::Normal), text);
+					DrawCargoIcon(tr, pos * row_height, s->cargo_type);
+					DrawString(sr.left, sr.right, sr.top + pos * row_height, text);
 				}
 				pos++;
 				num++;
@@ -238,7 +240,7 @@ struct SubsidyListWindow : Window {
 		}
 
 		if (num == 0) {
-			if (IsInsideMM(pos, 0, cap)) DrawString(tr.left, tr.right, tr.top + pos * GetCharacterHeight(FontSize::Normal), STR_SUBSIDIES_NONE);
+			if (IsInsideMM(pos, 0, cap)) DrawString(tr.left, tr.right, tr.top + pos * row_height, STR_SUBSIDIES_NONE);
 			pos++;
 		}
 	}

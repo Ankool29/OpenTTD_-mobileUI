@@ -62,6 +62,7 @@ enum class TouchState : uint8_t {
 	WindowMove, ///< One finger moves a window.
 	MouseDrag, ///< The left mouse button is held down for the finger (window drag, slider, scrollbar).
 	ToolDrag, ///< The left mouse button is held down on the map with a tool (drawing).
+	RightHold, ///< The right mouse button is held down to show the help of a button.
 	TwoFingers, ///< Pan and pinch zoom.
 	Ignore, ///< Gesture finished or cancelled; wait until every finger is lifted.
 };
@@ -81,8 +82,25 @@ static TouchClock::time_point _down_time;
 
 static WindowClass _target_class = WindowClass::Invalid; ///< Window touched by the gesture.
 static WindowNumber _target_number{};
-static WidgetID _list_widget = INVALID_WIDGET; ///< List scrolled by #TouchState::ListScroll.
-static int _list_accumulated = 0; ///< Pixels not yet turned into list rows.
+
+/** A list that can be scrolled with a finger. */
+struct TouchList {
+	WindowClass cls = WindowClass::Invalid; ///< Window of the list.
+	WindowNumber number{}; ///< Window of the list.
+	WidgetID scrollbar = INVALID_WIDGET; ///< Scrollbar of the list, #INVALID_WIDGET when there is no list.
+	int row = 1; ///< Pixels per scrollbar unit.
+	float accumulated = 0; ///< Pixels not yet turned into scrollbar units.
+	int top = 0; ///< Screen position of the first pixel of the list.
+	int bottom = 0; ///< Screen position after the last pixel of the list.
+};
+static TouchList _list; ///< List under the finger.
+static float _list_speed = 0; ///< Smoothed finger speed on the list, in pixels per millisecond.
+static TouchClock::time_point _list_last_move; ///< Last time the finger moved on the list.
+static TouchList _fling; ///< List that keeps scrolling after the finger left.
+static TouchClock::time_point _fling_last; ///< Last time #_fling was scrolled.
+static bool _stopped_fling = false; ///< This finger stopped a scrolling list; its tap must not click.
+static bool _touch_last_input = false; ///< The last input came from a finger rather than from a mouse.
+static bool _item_drag = false; ///< #TouchState::MouseDrag carries a list item picked up with a long press.
 
 static float _pinch_reference = 0.0f; ///< Distance between the fingers at the last zoom step.
 
@@ -144,11 +162,15 @@ static void SendLeftUp()
 	HandleMouseEvents();
 }
 
-static void SendRightClick()
+static void SendRightDown()
 {
 	_input_pressed.Set(ControlInput::Right);
 	_input_clicked.Set(ControlInput::Right);
 	HandleMouseEvents();
+}
+
+static void SendRightUp()
+{
 	_input_pressed.Reset(ControlInput::Right);
 	HandleMouseEvents();
 }
@@ -186,6 +208,7 @@ static void AbortFirstFinger()
 	switch (_state) {
 		case TouchState::ToolDrag: AbortToolDrag(); break;
 		case TouchState::MouseDrag: SendLeftUp(); break;
+		case TouchState::RightHold: SendRightUp(); break;
 		default: break;
 	}
 }
@@ -238,27 +261,81 @@ static bool IsPannable(const Window *w)
 }
 
 /**
- * Scroll the list touched by the gesture.
+ * Scroll a list so that its content follows the finger.
+ * @param list The list.
  * @param dy Finger movement in pixels.
+ * @return False when the list cannot scroll any further, or is gone.
  */
-static void ScrollList(int dy)
+static bool ScrollList(TouchList &list, float dy)
 {
-	Window *w = TargetWindow();
-	if (w == nullptr) return;
-	NWidgetCore *nwid = w->GetWidget<NWidgetCore>(_list_widget);
-	if (nwid == nullptr || nwid->GetScrollbarIndex() == INVALID_WIDGET) return;
-	Scrollbar *sb = w->GetScrollbar(nwid->GetScrollbarIndex());
-	if (sb == nullptr) return;
+	if (list.scrollbar == INVALID_WIDGET) return false;
+	Window *w = FindWindowById(list.cls, list.number);
+	if (w == nullptr) return false;
+	Scrollbar *sb = w->GetScrollbar(list.scrollbar);
+	if (sb == nullptr) return false;
 
-	int row = std::max<int>(nwid->resize_y, 1);
-	if (row <= 1) row = std::max(ScaleGUITrad(12), 1);
-	_list_accumulated += dy;
-	int rows = _list_accumulated / row;
-	if (rows == 0) return;
-	_list_accumulated -= rows * row;
-	if (sb->UpdatePosition(-rows)) {
-		w->OnScrollbarScroll(nwid->GetScrollbarIndex());
-		w->SetDirty();
+	list.accumulated += dy;
+	int units = static_cast<int>(list.accumulated / list.row);
+	if (units == 0) return true;
+	list.accumulated -= units * list.row;
+	if (!sb->UpdatePosition(-units, Scrollbar::Stepping::Single)) return false;
+	w->OnScrollbarScroll(list.scrollbar);
+	w->SetDirty();
+	return true;
+}
+
+/**
+ * Find the list at a position of a window.
+ * @param w The window.
+ * @param nwid Widget at the position, may be \c nullptr.
+ * @return The list; its scrollbar is #INVALID_WIDGET when there is none that scrolls vertically.
+ */
+static TouchList FindList(const Window *w, NWidgetCore *nwid)
+{
+	TouchList list;
+	if (nwid == nullptr) return list;
+
+	const NWidgetBase *area = nwid;
+	const NWidgetScrollbar *sb = nullptr;
+	if (nwid->GetScrollbarIndex() != INVALID_WIDGET) {
+		sb = w->GetWidget<NWidgetScrollbar>(nwid->GetScrollbarIndex());
+	} else if (const NWidgetMatrix *matrix = nwid->GetParentWidget<NWidgetMatrix>(); matrix != nullptr) {
+		sb = static_cast<const NWidgetScrollbar *>(matrix->GetScrollbar());
+		area = matrix;
+	}
+	if (sb == nullptr || !sb->IsVertical() || sb->GetCount() <= sb->GetCapacity()) return list;
+
+	list.cls = w->window_class;
+	list.number = w->window_number;
+	list.scrollbar = sb->GetIndex();
+	if (sb->GetStepSize() > 1) {
+		list.row = 1; // Scrolls by pixel.
+	} else {
+		list.row = area->resize_y > 1 ? area->resize_y : std::max(ScaleGUITrad(12), 1);
+	}
+	list.top = w->top + area->pos_y;
+	list.bottom = list.top + area->current_y;
+	return list;
+}
+
+/**
+ * Can items of the lists of this window be picked up and dropped somewhere else?
+ * @param cls Class of the window.
+ * @return True for windows with movable items.
+ */
+static bool HasMovableItems(WindowClass cls)
+{
+	switch (cls) {
+		case WindowClass::VehicleDepot:
+		case WindowClass::VehicleOrders:
+		case WindowClass::TrainList:
+		case WindowClass::RoadVehicleList:
+		case WindowClass::ShipList:
+		case WindowClass::AircraftList:
+			return true;
+
+		default:
+			return false;
 	}
 }
 
@@ -270,7 +347,8 @@ static void ClassifyTarget(Point pt)
 {
 	_target = TouchTarget::None;
 	_target_class = WindowClass::Invalid;
-	_list_widget = INVALID_WIDGET;
+	_list = {};
+	_list_speed = 0;
 
 	Window *w = FindWindowFromPt(pt.x, pt.y);
 	if (w == nullptr) return;
@@ -301,15 +379,11 @@ static void ClassifyTarget(Point pt)
 	if (movable && (nwid == nullptr || ((nwid->type == WWT_PANEL || nwid->type == WWT_FRAME || nwid->type == WWT_LABEL || nwid->type == WWT_TEXT) && nwid->GetScrollbarIndex() == INVALID_WIDGET))) {
 		_target = TouchTarget::UiBody;
 	}
-	if (nwid != nullptr && nwid->GetScrollbarIndex() != INVALID_WIDGET && nwid->GetIndex() >= 0) {
-		const Scrollbar *sb = w->GetScrollbar(nwid->GetScrollbarIndex());
-		/* Only lists that actually scroll vertically. */
-		if (sb != nullptr && nwid->resize_y > 0 && sb->GetCount() > sb->GetCapacity()) {
-			_target = TouchTarget::UiList;
-			_list_widget = nwid->GetIndex();
-			_list_accumulated = 0;
-		}
-	}
+	/* Wagons to refit are selected by dragging over the vehicle. */
+	if (w->window_class == WindowClass::VehicleRefit && _target == TouchTarget::UiBody) _target = TouchTarget::Ui;
+
+	_list = FindList(w, nwid);
+	if (_list.scrollbar != INVALID_WIDGET) _target = TouchTarget::UiList;
 }
 
 /** The first finger moved far enough: start the drag that fits the target. */
@@ -324,7 +398,8 @@ static void StartDrag(Point pt)
 
 		case TouchTarget::UiList:
 			_state = TouchState::ListScroll;
-			ScrollList(pt.y - f.start.y);
+			_list_last_move = TouchClock::now();
+			ScrollList(_list, pt.y - f.start.y);
 			break;
 
 		case TouchTarget::UiBody:
@@ -398,10 +473,28 @@ static void LongPress()
 		case TouchTarget::Ui:
 		case TouchTarget::UiList:
 		case TouchTarget::UiBody:
+			if (_target != TouchTarget::UiBody && HasMovableItems(_target_class)) {
+				/* Pick up the list item below the finger; it is dropped when the finger is lifted. */
+				Window *w = TargetWindow();
+				NWidgetCore *nwid = w == nullptr ? nullptr : w->nested_root->GetWidgetFromPos(pt.x - w->left, pt.y - w->top);
+				if (nwid != nullptr && nwid->GetScrollbarIndex() != INVALID_WIDGET) {
+					SendMove(pt);
+					SendLeftDown();
+					if (_special_mouse_mode == SpecialMouseMode::DragDrop) {
+						_state = TouchState::MouseDrag;
+						_item_drag = true;
+						_list_last_move = TouchClock::now();
+					} else {
+						SendLeftUp();
+						_state = TouchState::Ignore;
+					}
+					break;
+				}
+			}
 			/* Right click shows the help tooltip of buttons. */
-			_state = TouchState::Ignore;
+			_state = TouchState::RightHold;
 			SendMove(pt);
-			SendRightClick();
+			SendRightDown();
 			break;
 
 		default:
@@ -471,12 +564,16 @@ static int FindFinger(uint64_t id)
 void TouchFingerDown(uint64_t finger, int x, int y)
 {
 	Point pt{x, y};
+	_touch_last_input = true;
 	if (_finger_count >= 2) return;
 
 	if (_finger_count == 0) {
 		_fingers[0] = {finger, pt, pt};
 		_finger_count = 1;
 		_down_time = TouchClock::now();
+		_stopped_fling = _fling.scrollbar != INVALID_WIDGET;
+		_fling = {};
+		_item_drag = false;
 		ClassifyTarget(pt);
 		_state = _target == TouchTarget::None ? TouchState::Ignore : TouchState::Undecided;
 		/* Show where the finger is (hover highlight, tile selection) without clicking. */
@@ -523,7 +620,12 @@ void TouchFingerMove(uint64_t finger, int x, int y)
 			break;
 
 		case TouchState::ListScroll:
-			ScrollList(pt.y - previous.y);
+			ScrollList(_list, pt.y - previous.y);
+			if (auto now = TouchClock::now(); now > _list_last_move) {
+				float ms = std::chrono::duration<float, std::milli>(now - _list_last_move).count();
+				_list_speed = _list_speed * 0.4f + (pt.y - previous.y) / std::max(ms, 1.0f) * 0.6f;
+				_list_last_move = now;
+			}
 			break;
 
 		case TouchState::WindowMove:
@@ -555,12 +657,24 @@ void TouchFingerUp(uint64_t finger, int x, int y)
 	if (index == 0 && _finger_count == 1) {
 		switch (_state) {
 			case TouchState::Undecided:
-				Tap(_fingers[0].start);
+				if (!_stopped_fling) Tap(_fingers[0].start);
+				break;
+
+			case TouchState::ListScroll:
+				/* Let go while moving: the list keeps rolling. */
+				if (TouchClock::now() - _list_last_move < std::chrono::milliseconds(60) && std::abs(_list_speed) > 0.3f) {
+					_fling = _list;
+					_fling_last = TouchClock::now();
+				}
 				break;
 
 			case TouchState::MouseDrag:
 				SendMove(pt);
 				SendLeftUp();
+				break;
+
+			case TouchState::RightHold:
+				SendRightUp();
 				break;
 
 			case TouchState::ToolDrag:
@@ -626,6 +740,30 @@ static void RunTouchTestQueue()
 void TouchTick()
 {
 	RunTouchTestQueue();
+
+	const auto now = TouchClock::now();
+	if (_fling.scrollbar != INVALID_WIDGET) {
+		float ms = std::min(std::chrono::duration<float, std::milli>(now - _fling_last).count(), 50.0f);
+		_fling_last = now;
+		bool moving = ScrollList(_fling, _list_speed * ms);
+		_list_speed *= std::exp(-ms / 350.0f);
+		if (!moving || std::abs(_list_speed) < 0.05f) _fling = {};
+	}
+
+	if (_item_drag && _state == TouchState::MouseDrag && _list.scrollbar != INVALID_WIDGET && now - _list_last_move > std::chrono::milliseconds(180)) {
+		/* Carrying an item to the edge of the list scrolls it. */
+		const int y = _fingers[0].last.y;
+		int direction = 0;
+		if (y < _list.top + _list.row / 2) direction = 1;
+		if (y > _list.bottom - _list.row / 2) direction = -1;
+		if (direction != 0) {
+			_list_last_move = now;
+			_list.accumulated = 0;
+			ScrollList(_list, direction * _list.row);
+			SendMove(_fingers[0].last);
+		}
+	}
+
 	if (_state != TouchState::Undecided || _finger_count != 1) return;
 
 	auto held = TouchClock::now() - _down_time;
@@ -643,6 +781,21 @@ void TouchTick()
 }
 
 /**
+ * Was the last input made with a finger?
+ * @return False as long as only a mouse was used, or after the mouse was moved again.
+ */
+bool TouchWasLastInput()
+{
+	return _touch_last_input;
+}
+
+/** The mouse was moved. */
+void TouchNotifyMouse()
+{
+	_touch_last_input = false;
+}
+
+/**
  * Minimum size of anything meant to be touched (buttons, list entries), in screen pixels.
  * @return The size, 0 when touch sizing is off.
  */
@@ -650,6 +803,17 @@ uint GetTouchTargetSize()
 {
 	uint size = _settings_client.gui.touch_target_size;
 	return size == 0 ? 0 : ScaleGUITrad(size);
+}
+
+/**
+ * Height of a list row that can be hit with a finger.
+ * @param height Height needed by the content of the row.
+ * @return The height to use; \a height itself when touch sizing is off.
+ */
+uint GetTouchRowHeight(uint height)
+{
+	uint size = _settings_client.gui.touch_row_size;
+	return size == 0 ? height : std::max<uint>(height, ScaleGUITrad(size));
 }
 
 /**

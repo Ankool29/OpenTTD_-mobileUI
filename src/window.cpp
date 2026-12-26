@@ -154,7 +154,22 @@ int16_t WindowDesc::GetDefaultWidth() const
  */
 int16_t WindowDesc::GetDefaultHeight() const
 {
-	return this->pref_height != 0 ? this->pref_height : ScaleGUITrad(this->default_height_trad);
+	if (this->pref_height != 0) return this->pref_height;
+	if (GetTouchRowHeight(0) > 0) {
+		/* Rows are higher on touch screens; open the lists taller so they still show enough of them. */
+		switch (this->cls) {
+			case WindowClass::TownDirectory:
+			case WindowClass::IndustryDirectory:
+			case WindowClass::StationList:
+			case WindowClass::SignList:
+			case WindowClass::MessageHistory:
+			case WindowClass::VehicleOrders:
+			case WindowClass::VehicleTimetable:
+				return ScaleGUITrad(std::max<int>(this->default_height_trad, 290));
+			default: break;
+		}
+	}
+	return ScaleGUITrad(this->default_height_trad);
 }
 
 /**
@@ -797,7 +812,7 @@ static void DispatchRightClickEvent(Window *w, int x, int y)
 	} else if (_settings_client.gui.right_click_wnd_close == RightClickClose::YesExceptSticky && !w->flags.Test(WindowFlag::Sticky) && !w->window_desc.flags.Test(WindowDefaultFlag::NoClose)) {
 		/* Right-click close is enabled, but excluding sticky windows. */
 		w->Close();
-	} else if (_settings_client.gui.hover_delay_ms == 0 && !w->OnTooltip(pt, wid->GetIndex(), TooltipCloseCondition::RightClick) && wid->GetToolTip() != STR_NULL) {
+	} else if ((_settings_client.gui.hover_delay_ms == 0 || TouchIsActive()) && !w->OnTooltip(pt, wid->GetIndex(), TooltipCloseCondition::RightClick) && wid->GetToolTip() != STR_NULL) {
 		GuiShowTooltips(w, GetEncodedString(wid->GetToolTip()), TooltipCloseCondition::RightClick);
 	}
 }
@@ -3073,7 +3088,10 @@ void HandleMouseEvents()
 	static std::chrono::steady_clock::time_point hover_time = {};
 	static Point hover_pos = {0, 0};
 
-	if (_settings_client.gui.hover_delay_ms > 0) {
+	/* A finger does not hover: once lifted, the cursor stays where it was. */
+	if (TouchWasLastInput()) {
+		_mouse_hovering = false;
+	} else if (_settings_client.gui.hover_delay_ms > 0) {
 		if (!_cursor.in_window || click != MouseClick::None || mousewheel != 0 || IsLeftButtonDown() || IsRightButtonDown() ||
 				hover_pos.x == 0 || abs(_cursor.pos.x - hover_pos.x) >= MAX_OFFSET_HOVER  ||
 				hover_pos.y == 0 || abs(_cursor.pos.y - hover_pos.y) >= MAX_OFFSET_HOVER) {

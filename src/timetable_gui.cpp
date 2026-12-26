@@ -239,7 +239,7 @@ struct TimetableWindow : Window {
 				[[fallthrough]];
 
 			case WID_VT_TIMETABLE_PANEL:
-				fill.height = resize.height = GetCharacterHeight(FontSize::Normal);
+				fill.height = resize.height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal));
 				size.height = 8 * resize.height + padding.height;
 				break;
 
@@ -433,6 +433,8 @@ struct TimetableWindow : Window {
 		const Vehicle *v = this->vehicle;
 		if (v->GetNumOrders() == 0) return;
 		Rect tr = r.Shrink(WidgetDimensions::scaled.framerect);
+		const int row_height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal));
+		tr.top += (row_height - GetCharacterHeight(FontSize::Normal)) / 2;
 		int i = this->vscroll->GetPosition();
 		VehicleOrderID order_id = (i + 1) / 2;
 		bool final_order = false;
@@ -461,7 +463,7 @@ struct TimetableWindow : Window {
 			}
 
 			i++;
-			tr.top += GetCharacterHeight(FontSize::Normal);
+			tr.top += row_height;
 		}
 	}
 
@@ -486,6 +488,8 @@ struct TimetableWindow : Window {
 		int selected = this->sel_index;
 
 		Rect tr = r.Shrink(WidgetDimensions::scaled.framerect);
+		const int row_height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal));
+		tr.top += (row_height - GetCharacterHeight(FontSize::Normal)) / 2;
 		bool show_late = this->show_expected && VehicleIsAboveLatenessThreshold(v->lateness_counter, true);
 		TimerGameTick::Ticks offset = show_late ? 0 : -v->lateness_counter;
 
@@ -538,7 +542,7 @@ struct TimetableWindow : Window {
 					}
 				}
 			}
-			tr.top += GetCharacterHeight(FontSize::Normal);
+			tr.top += row_height;
 		}
 	}
 

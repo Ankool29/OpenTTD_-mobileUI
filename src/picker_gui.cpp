@@ -306,7 +306,7 @@ void PickerWindow::UpdateWidgetSize(WidgetID widget, Dimension &size, const Dime
 	switch (widget) {
 		/* Class picker */
 		case WID_PW_CLASS_LIST:
-			fill.height = resize.height = GetCharacterHeight(FontSize::Normal) + padding.height;
+			fill.height = resize.height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal) + padding.height);
 			size.height = 5 * resize.height;
 			break;
 
@@ -369,6 +369,7 @@ void PickerWindow::DrawWidget(const Rect &r, WidgetID widget) const
 			const int selected = this->callbacks.GetSelectedClass();
 			const auto vscroll = this->GetScrollbar(WID_PW_CLASS_SCROLL);
 			const int y_step = this->GetWidget<NWidgetResizeBase>(widget)->resize_y;
+			ir.top += (y_step - WidgetDimensions::scaled.matrix.Vertical() - GetCharacterHeight(FontSize::Normal)) / 2;
 			auto [first, last] = vscroll->GetVisibleRangeIterators(this->classes);
 			for (auto it = first; it != last; ++it) {
 				DrawString(ir, this->callbacks.GetClassName(*it), *it == selected ? TextColour::White : TextColour::Black);

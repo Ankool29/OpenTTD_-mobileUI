@@ -30,7 +30,10 @@ void TouchFingerUp(uint64_t finger, int x, int y);
 void TouchCancelAll();
 void TouchTick();
 bool TouchIsActive();
+bool TouchWasLastInput();
+void TouchNotifyMouse();
 void TouchQueueTestLine(std::string_view line);
 uint GetTouchTargetSize();
+uint GetTouchRowHeight(uint height);
 
 #endif /* TOUCH_INPUT_H */

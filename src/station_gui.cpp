@@ -485,7 +485,7 @@ public:
 			}
 
 			case WID_STL_LIST:
-				fill.height = resize.height = std::max(GetCharacterHeight(FontSize::Normal), GetCharacterHeight(FontSize::Small) + ScaleGUITrad(3));
+				fill.height = resize.height = GetTouchRowHeight(std::max(GetCharacterHeight(FontSize::Normal), GetCharacterHeight(FontSize::Small) + ScaleGUITrad(3)));
 				size.height = padding.height + 5 * resize.height;
 
 				/* Determine appropriate width for mini station rating graph */
@@ -1378,7 +1378,7 @@ struct StationViewWindow : public Window {
 	void OnInit() override
 	{
 		this->cargo_icon_size = GetLargestCargoIconSize();
-		this->line_height = std::max<int>(GetCharacterHeight(FontSize::Normal), this->cargo_icon_size.height);
+		this->line_height = GetTouchRowHeight(std::max<int>(GetCharacterHeight(FontSize::Normal), this->cargo_icon_size.height));
 		this->expand_shrink_width = std::max(GetCharacterWidth(FontSize::Normal, '-'), GetCharacterWidth(FontSize::Normal, '+'));
 	}
 
@@ -2378,6 +2378,7 @@ struct SelectStationWindow : Window {
 				: GetString(STR_STATION_LIST_STATION, st->index, st->facilities)));
 		}
 
+		d.height = GetTouchRowHeight(d.height);
 		fill.height = resize.height = d.height;
 		d.height *= 5;
 		d.width += padding.width;
@@ -2390,6 +2391,7 @@ struct SelectStationWindow : Window {
 		if (widget != WID_JS_PANEL) return;
 
 		Rect tr = r.Shrink(WidgetDimensions::scaled.framerect);
+		tr.top += (this->resize.step_height - GetCharacterHeight(FontSize::Normal)) / 2;
 		auto [first, last] = this->vscroll->GetVisibleRangeIterators(_stations_nearby_list);
 		for (auto it = first; it != last; ++it, tr.top += this->resize.step_height) {
 			if (*it == NEW_STATION) {

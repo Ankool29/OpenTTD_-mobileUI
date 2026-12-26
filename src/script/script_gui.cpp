@@ -113,7 +113,7 @@ struct ScriptListWindow : public Window {
 	{
 		if (widget != WID_SCRL_LIST) return;
 
-		this->line_height = GetCharacterHeight(FontSize::Normal) + padding.height;
+		this->line_height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal) + padding.height);
 
 		resize.width = 1;
 		fill.height = resize.height = this->line_height;
@@ -126,6 +126,7 @@ struct ScriptListWindow : public Window {
 			case WID_SCRL_LIST: {
 				/* Draw a list of all available Scripts. */
 				Rect tr = r.Shrink(WidgetDimensions::scaled.matrix);
+				tr.top += (this->line_height - WidgetDimensions::scaled.matrix.Vertical() - GetCharacterHeight(FontSize::Normal)) / 2;
 				/* First AI in the list is hardcoded to random */
 				if (this->vscroll->IsVisible(0)) {
 					DrawString(tr, this->slot == OWNER_DEITY ? STR_AI_CONFIG_NONE : STR_AI_CONFIG_RANDOM_AI, this->selected == -1 ? TextColour::White : TextColour::Orange);
@@ -346,7 +347,7 @@ struct ScriptSettingsWindow : public Window {
 	{
 		if (widget != WID_SCRS_BACKGROUND) return;
 
-		this->line_height = std::max(SETTING_BUTTON_HEIGHT, GetCharacterHeight(FontSize::Normal)) + padding.height;
+		this->line_height = GetTouchRowHeight(std::max(SETTING_BUTTON_HEIGHT, GetCharacterHeight(FontSize::Normal)) + padding.height);
 
 		resize.width = 1;
 		fill.height = resize.height = this->line_height;

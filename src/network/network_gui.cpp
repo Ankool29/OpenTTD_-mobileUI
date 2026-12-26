@@ -492,7 +492,7 @@ public:
 	{
 		switch (widget) {
 			case WID_NG_MATRIX:
-				fill.height = resize.height = std::max<uint>(this->blot.height, GetCharacterHeight(FontSize::Normal)) + padding.height;
+				fill.height = resize.height = GetTouchRowHeight(std::max<uint>(this->blot.height, GetCharacterHeight(FontSize::Normal)) + padding.height);
 				size.height = 12 * resize.height;
 				break;
 
@@ -1837,7 +1837,7 @@ public:
 			case WID_CL_MATRIX: {
 				uint height = std::max({GetScaledSpriteSize(SPR_COMPANY_ICON).height, GetScaledSpriteSize(SPR_JOIN).height, GetScaledSpriteSize(SPR_ADMIN).height, GetScaledSpriteSize(SPR_CHAT).height});
 				height += WidgetDimensions::scaled.framerect.Vertical();
-				this->line_height = std::max(height, (uint)GetCharacterHeight(FontSize::Normal)) + padding.height;
+				this->line_height = GetTouchRowHeight(std::max(height, (uint)GetCharacterHeight(FontSize::Normal)) + padding.height);
 
 				resize.width = 1;
 				fill.height = resize.height = this->line_height;

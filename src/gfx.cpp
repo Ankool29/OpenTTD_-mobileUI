@@ -1818,6 +1818,11 @@ static int GetTargetScale(float width, float height)
  */
 int GetAutomaticScale()
 {
+#ifdef __ANDROID__
+	/* Same physical size whatever the resolution chosen in the phone settings. */
+	extern int GetAndroidInterfaceScale();
+	if (int scale = GetAndroidInterfaceScale(); scale > 0) return Clamp(scale, MIN_INTERFACE_SCALE, GetTargetScale(480, 360));
+#endif
 	return GetTargetScale(640, 480);
 }
 

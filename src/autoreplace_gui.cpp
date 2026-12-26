@@ -312,7 +312,7 @@ public:
 			case WID_RV_LEFT_MATRIX:
 			case WID_RV_RIGHT_MATRIX:
 				fill.height = resize.height = GetEngineListHeight(this->window_number);
-				size.height = (this->vehicle_type <= VehicleType::Road ? 8 : 4) * resize.height;
+				size.height = (GetTouchRowHeight(0) > 0 ? 3 : this->vehicle_type <= VehicleType::Road ? 8 : 4) * resize.height;
 				break;
 
 			case WID_RV_LEFT_DETAILS:

@@ -416,7 +416,7 @@ public:
 				for (const auto &indtype : this->list) {
 					d = maxdim(d, GetStringBoundingBox(GetIndustrySpec(indtype)->name));
 				}
-				fill.height = resize.height = std::max<uint>({this->legend.height, d.height, count.height}) + padding.height;
+				fill.height = resize.height = GetTouchRowHeight(std::max<uint>({this->legend.height, d.height, count.height}) + padding.height);
 				d.width += this->badge_classes.GetTotalColumnsWidth() + this->legend.width + WidgetDimensions::scaled.hsep_wide + WidgetDimensions::scaled.hsep_normal + count.width + padding.width;
 				d.height = 5 * resize.height;
 				size = maxdim(size, d);
@@ -1725,7 +1725,7 @@ public:
 							tc = ExtendedTextColour{TextColour::Grey, ExtendedTextColourFlag::Forced};
 						}
 					}
-					DrawString(ir, this->GetIndustryString(*it), tc);
+					DrawString(ir.WithHeight(this->resize.step_height).CentreToHeight(GetCharacterHeight(FontSize::Normal)), this->GetIndustryString(*it), tc);
 
 					ir.top += this->resize.step_height;
 				}
@@ -1755,6 +1755,7 @@ public:
 
 			case WID_ID_INDUSTRY_LIST: {
 				Dimension d = GetStringBoundingBox(STR_INDUSTRY_DIRECTORY_NONE);
+				d.height = GetTouchRowHeight(d.height);
 				fill.height = resize.height = d.height;
 				d.height *= 5;
 				d.width += padding.width;

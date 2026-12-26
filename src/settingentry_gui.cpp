@@ -641,6 +641,7 @@ SettingsContainer &GetSettingsTree()
 				viewports->Add(new SettingEntry("gui.measure_tooltip"));
 				viewports->Add(new SettingEntry("gui.touch_confirm_build"));
 				viewports->Add(new SettingEntry("gui.touch_target_size"));
+				viewports->Add(new SettingEntry("gui.touch_row_size"));
 				viewports->Add(new SettingEntry("gui.loading_indicators"));
 				viewports->Add(new SettingEntry("gui.show_track_reservation"));
 			}

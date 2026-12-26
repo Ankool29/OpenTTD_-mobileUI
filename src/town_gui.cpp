@@ -162,6 +162,12 @@ public:
 		return STR_CARGO_RATING_APPALLING;
 	}
 
+	/**
+	 * Height of a row in the list of actions.
+	 * @return Row height in pixels.
+	 */
+	static uint GetActionRowHeight() { return std::max<uint>(GetCharacterHeight(FontSize::Normal), GetTouchRowHeight(0) * 4 / 5); }
+
 	/** Draw the contents of the ratings panel. May request a resize of the window if the contents does not fit. */
 	void DrawRatings()
 	{
@@ -209,6 +215,7 @@ public:
 		DrawString(r, STR_LOCAL_AUTHORITY_ACTIONS_TITLE);
 		r.top += GetCharacterHeight(FontSize::Normal);
 
+		r.top += (GetActionRowHeight() - GetCharacterHeight(FontSize::Normal)) / 2;
 		/* Draw list of enabled actions */
 		for (TownAction i : this->enabled_actions) {
 			/* Set colour of action based on ability to execute and if selected. */
@@ -217,7 +224,7 @@ public:
 			if (this->sel_action == i) action_colour = TextColour::White;
 
 			DrawString(r, STR_LOCAL_AUTHORITY_ACTION_SMALL_ADVERTISING_CAMPAIGN + to_underlying(i), action_colour);
-			r.top += GetCharacterHeight(FontSize::Normal);
+			r.top += GetActionRowHeight();
 		}
 	}
 
@@ -261,7 +268,7 @@ public:
 			}
 
 			case WID_TA_COMMAND_LIST:
-				size.height = (to_underlying(TownAction::End) + 1) * GetCharacterHeight(FontSize::Normal) + padding.height;
+				size.height = GetCharacterHeight(FontSize::Normal) + to_underlying(TownAction::End) * GetActionRowHeight() + padding.height;
 				size.width = GetStringBoundingBox(STR_LOCAL_AUTHORITY_ACTIONS_TITLE).width;
 				for (TownAction i : EnumRange(TownAction::End)) {
 					size.width = std::max(size.width, GetStringBoundingBox(STR_LOCAL_AUTHORITY_ACTION_SMALL_ADVERTISING_CAMPAIGN + to_underlying(i)).width + padding.width);
@@ -271,7 +278,7 @@ public:
 
 			case WID_TA_RATING_INFO:
 				fill.height = resize.height = std::max({this->icon_size.height + WidgetDimensions::scaled.vsep_normal, this->exclusive_size.height + WidgetDimensions::scaled.vsep_normal, (uint)GetCharacterHeight(FontSize::Normal)});
-				size.height = 9 * resize.height + padding.height;
+				size.height = (GetTouchRowHeight(0) > 0 ? 4 : 9) * resize.height + padding.height;
 				break;
 		}
 	}
@@ -293,7 +300,8 @@ public:
 			}
 
 			case WID_TA_COMMAND_LIST: {
-				int y = this->GetRowFromWidget(pt.y, WID_TA_COMMAND_LIST, 1, GetCharacterHeight(FontSize::Normal)) - 1;
+				int y = this->GetRowFromWidget(pt.y, WID_TA_COMMAND_LIST, WidgetDimensions::scaled.framerect.top + GetCharacterHeight(FontSize::Normal), GetActionRowHeight());
+				if (y < 0 || y == INT_MAX) break;
 
 				auto action = this->enabled_actions.GetNthSetBit(y);
 				if (!action.has_value()) break;
@@ -949,7 +957,7 @@ public:
 				}
 				Dimension icon_size = GetSpriteSize(SPR_TOWN_RATING_GOOD);
 				d.width += icon_size.width + 2;
-				d.height = std::max(d.height, icon_size.height);
+				d.height = GetTouchRowHeight(std::max(d.height, icon_size.height));
 				fill.height = resize.height = d.height;
 				d.height *= 5;
 				d.width += padding.width;

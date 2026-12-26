@@ -462,6 +462,7 @@ bool VideoDriver_SDL_Base::PollEvent()
 	switch (ev.type) {
 		case SDL_EVENT_MOUSE_MOTION:
 			if (ev.motion.which == SDL_TOUCH_MOUSEID) return true;
+			TouchNotifyMouse();
 			break;
 		case SDL_EVENT_MOUSE_BUTTON_DOWN:
 		case SDL_EVENT_MOUSE_BUTTON_UP:

@@ -172,6 +172,8 @@ static std::pair<int, int> HandleScrollbarHittest(const Scrollbar *sb, int mi, i
 	/* Base for reversion */
 	int rev_base = mi + ma;
 	int button_size = horizontal ? NWidgetScrollbar::GetHorizontalDimension().width : NWidgetScrollbar::GetVerticalDimension().height;
+	const int min_slider = button_size;
+	if (!horizontal && GetTouchRowHeight(0) > 0) button_size = 0; // No arrows.
 
 	mi += button_size; // now points to just after the up/left-button
 	ma -= button_size; // now points to just before the down/right-button
@@ -181,7 +183,7 @@ static std::pair<int, int> HandleScrollbarHittest(const Scrollbar *sb, int mi, i
 
 	if (count > cap) {
 		int height = ma + 1 - mi;
-		int slider_height = std::max(button_size, cap * height / count);
+		int slider_height = std::max(min_slider, cap * height / count);
 		height -= slider_height;
 
 		mi += height * sb->GetPosition() / (count - cap);
@@ -216,7 +218,7 @@ static void ScrollbarClickPositioning(Window *w, NWidgetScrollbar *sb, int x, in
 		button_size = NWidgetScrollbar::GetHorizontalDimension().width;
 	} else {
 		pos = y;
-		button_size = NWidgetScrollbar::GetVerticalDimension().height;
+		button_size = GetTouchRowHeight(0) > 0 ? 0 : NWidgetScrollbar::GetVerticalDimension().height;
 	}
 	if (pos < mi + button_size) {
 		/* Pressing the upper button? */
@@ -529,6 +531,18 @@ static inline void DrawMatrix(const Rect &r, Colours colour, bool clicked, uint3
 static inline void DrawVerticalScrollbar(const Rect &r, Colours colour, bool up_clicked, bool bar_dragged, bool down_clicked, const Scrollbar *scrollbar)
 {
 	int height = NWidgetScrollbar::GetVerticalDimension().height;
+
+	if (GetTouchRowHeight(0) > 0) {
+		/* The column can be wider than the marker when it sits above a resize box. */
+		const int left = std::max(r.left, r.right - ScaleGUITrad(6) + 1);
+		GfxFillRect(r, GetColourGradient(colour, Shade::Light));
+		GfxFillRect(left, r.top, r.right, r.bottom, GetColourGradient(colour, Shade::Dark));
+		if (scrollbar->GetCount() > scrollbar->GetCapacity()) {
+			auto [top, bottom] = HandleScrollbarHittest(scrollbar, r.top, r.bottom, false);
+			GfxFillRect(left + ScaleGUITrad(1), top, r.right - ScaleGUITrad(1), bottom, GetColourGradient(colour, Shade::Lighter));
+		}
+		return;
+	}
 
 	/* draw up/down buttons */
 	DrawImageButtons(r.WithHeight(height, false),  NWID_VSCROLLBAR, colour, up_clicked,   SPR_ARROW_UP,   {AlignmentH::Centre, AlignmentV::Middle});
@@ -2668,6 +2682,9 @@ void NWidgetScrollbar::Draw(const Window *w)
 
 /* static */ Dimension NWidgetScrollbar::GetVerticalDimension()
 {
+	/* Lists are scrolled with the finger: only a thin position marker is needed, without arrows. */
+	if (GetTouchRowHeight(0) > 0) return {static_cast<uint>(ScaleGUITrad(6)), static_cast<uint>(ScaleGUITrad(8))};
+
 	if (vertical_dimension.width == 0) {
 		vertical_dimension = maxdim(GetScaledSpriteSize(SPR_ARROW_UP), GetScaledSpriteSize(SPR_ARROW_DOWN));
 		vertical_dimension.width += WidgetDimensions::scaled.vscrollbar.Horizontal();

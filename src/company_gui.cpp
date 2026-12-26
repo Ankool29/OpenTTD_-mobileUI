@@ -784,7 +784,7 @@ public:
 			case WID_SCL_MATRIX: {
 				/* 11 items in the default rail class */
 				this->square = GetSpriteSize(SPR_SQUARE);
-				this->line_height = std::max(this->square.height, (uint)GetCharacterHeight(FontSize::Normal)) + padding.height;
+				this->line_height = GetTouchRowHeight(std::max(this->square.height, (uint)GetCharacterHeight(FontSize::Normal)) + padding.height);
 
 				size.height = 5 * this->line_height;
 				resize.width = 1;

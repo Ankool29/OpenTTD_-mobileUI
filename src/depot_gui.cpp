@@ -384,7 +384,8 @@ struct DepotWindow : Window {
 		if (v->IsGroundVehicle()) {
 			/* Arrange unitnumber and flag horizontally */
 			diff_x = this->flag_size.width + WidgetDimensions::scaled.hsep_normal;
-			diff_y = WidgetDimensions::scaled.matrix.top;
+			diff_y = std::max<int>(WidgetDimensions::scaled.matrix.top, (r.Height() - static_cast<int>(this->flag_size.height)) / 2);
+			text = text.CentreToHeight(GetCharacterHeight(FontSize::Normal));
 		} else {
 			/* Arrange unitnumber and flag vertically */
 			diff_x = 0;
@@ -716,7 +717,7 @@ struct DepotWindow : Window {
 				}
 				int base_width = this->count_width + this->header_width + padding.width;
 
-				resize.height = std::max<uint>(this->cell_size.height, min_height + padding.height);
+				resize.height = GetTouchRowHeight(std::max<uint>(this->cell_size.height, min_height + padding.height));
 				if (this->type == VehicleType::Train) {
 					resize.width = 1;
 					size.width = base_width + 2 * ScaleSpriteTrad(29); // about 2 parts

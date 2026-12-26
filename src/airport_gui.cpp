@@ -347,8 +347,8 @@ public:
 					size.width = std::max(size.width, GetStringBoundingBox(as->name).width + padding.width);
 				}
 
-				this->line_height = GetCharacterHeight(FontSize::Normal) + padding.height;
-				size.height = 5 * this->line_height;
+				this->line_height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal) + padding.height);
+				size.height = (GetTouchRowHeight(0) > 0 ? 3 : 5) * this->line_height;
 				break;
 			}
 
@@ -399,7 +399,7 @@ public:
 					if (!as->IsAvailable()) {
 						GfxFillRect(row, PC_BLACK, FillRectMode::Checker);
 					}
-					DrawString(text, as->name, (static_cast<int>(as->index) == _selected_airport_index) ? TextColour::White : TextColour::Black);
+					DrawString(text.CentreToHeight(GetCharacterHeight(FontSize::Normal)), as->name, (static_cast<int>(as->index) == _selected_airport_index) ? TextColour::White : TextColour::Black);
 					row = row.Translate(0, this->line_height);
 					text = text.Translate(0, this->line_height);
 				}

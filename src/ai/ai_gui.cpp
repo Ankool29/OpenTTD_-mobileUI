@@ -143,9 +143,9 @@ struct AIConfigWindow : public Window {
 				break;
 
 			case WID_AIC_LIST:
-				this->line_height = GetCharacterHeight(FontSize::Normal) + padding.height;
+				this->line_height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal) + padding.height);
 				fill.height = resize.height = this->line_height;
-				size.height = 8 * this->line_height;
+				size.height = (GetTouchRowHeight(0) > 0 ? 4 : 8) * this->line_height;
 				break;
 		}
 	}
@@ -207,7 +207,7 @@ struct AIConfigWindow : public Window {
 				}
 				for (int i = this->vscroll->GetPosition(); this->vscroll->IsVisible(i) && i < MAX_COMPANIES; i++) {
 					CompanyID cid = static_cast<CompanyID>(i);
-					DrawString(tr, this->GetSlotText(cid), this->GetSlotColour(cid, static_cast<CompanyID>(max_slot)));
+					DrawString(tr.WithHeight(this->line_height - WidgetDimensions::scaled.matrix.Vertical()).CentreToHeight(GetCharacterHeight(FontSize::Normal)), this->GetSlotText(cid), this->GetSlotColour(cid, static_cast<CompanyID>(max_slot)));
 					tr.top += this->line_height;
 				}
 				break;

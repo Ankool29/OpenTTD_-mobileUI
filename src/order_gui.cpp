@@ -797,7 +797,7 @@ public:
 	{
 		switch (widget) {
 			case WID_O_ORDER_LIST:
-				fill.height = resize.height = GetCharacterHeight(FontSize::Normal);
+				fill.height = resize.height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal));
 				size.height = 6 * resize.height + padding.height;
 				break;
 
@@ -1121,7 +1121,7 @@ public:
 			/* Don't draw anything if it extends past the end of the window. */
 			if (!this->vscroll->IsVisible(i)) break;
 
-			DrawOrderString(this->vehicle, this->vehicle->GetOrder(i), i, y, i == this->selected_order, false, ir.left, middle, ir.right);
+			DrawOrderString(this->vehicle, this->vehicle->GetOrder(i), i, y + (line_height - GetCharacterHeight(FontSize::Normal)) / 2, i == this->selected_order, false, ir.left, middle, ir.right);
 			y += line_height;
 
 			i++;
@@ -1129,7 +1129,7 @@ public:
 
 		if (this->vscroll->IsVisible(i)) {
 			StringID str = this->vehicle->IsOrderListShared() ? STR_ORDERS_END_OF_SHARED_ORDERS : STR_ORDERS_END_OF_ORDERS;
-			DrawString(rtl ? ir.left : middle, rtl ? middle : ir.right, y, str, (i == this->selected_order) ? TextColour::White : TextColour::Black);
+			DrawString(rtl ? ir.left : middle, rtl ? middle : ir.right, y + (line_height - GetCharacterHeight(FontSize::Normal)) / 2, str, (i == this->selected_order) ? TextColour::White : TextColour::Black);
 		}
 	}
 

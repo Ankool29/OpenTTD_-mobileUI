@@ -268,7 +268,10 @@ private:
 		this->column_size[VGC_NUMBER] = GetStringBoundingBox(GetString(STR_GROUP_COUNT_WITH_SUBGROUP, max_value, max_value));
 		this->tiny_step_height = std::max(this->tiny_step_height, this->column_size[VGC_NUMBER].height);
 
-		this->tiny_step_height += WidgetDimensions::scaled.framerect.Vertical();
+		this->tiny_step_height = GetTouchRowHeight(this->tiny_step_height + WidgetDimensions::scaled.framerect.Vertical());
+
+		/* Both lists resize together: when a vehicle row is only a little higher than a group row, make them equal instead of doubling it. */
+		if (uint row = GetVehicleListHeight(this->vli.vtype, 1); GetTouchRowHeight(0) > 0 && row > this->tiny_step_height && row * 2 <= this->tiny_step_height * 3) this->tiny_step_height = row;
 
 		return WidgetDimensions::scaled.framerect.left +
 			this->column_size[VGC_FOLD].width + WidgetDimensions::scaled.hsep_normal +

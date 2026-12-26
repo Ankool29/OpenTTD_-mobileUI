@@ -625,7 +625,7 @@ public:
 					} else if (item == this->highlighted) {
 						GfxFillRect(br.WithY(tr), PC_VERY_DARK_BLUE);
 					}
-					DrawString(tr, item->title.GetDecodedString(), _fios_colours[item->type.detailed]);
+					DrawString(tr.CentreToHeight(GetCharacterHeight(FontSize::Normal)), item->title.GetDecodedString(), _fios_colours[item->type.detailed]);
 					tr = tr.Translate(0, this->resize.step_height);
 				}
 				break;
@@ -733,8 +733,8 @@ public:
 				break;
 
 			case WID_SL_DRIVES_DIRECTORIES_LIST:
-				fill.height = resize.height = GetCharacterHeight(FontSize::Normal);
-				size.height = resize.height * 10 + padding.height;
+				fill.height = resize.height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal));
+				size.height = (GetTouchRowHeight(0) > 0 ? 5 : 10) * resize.height + padding.height;
 				break;
 			case WID_SL_SORT_BYNAME:
 			case WID_SL_SORT_BYDATE: {

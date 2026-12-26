@@ -172,6 +172,7 @@ struct GoalListWindow : public Window {
 		Dimension d = GetStringBoundingBox(STR_GOALS_NONE);
 
 		resize.width = 1;
+		d.height = GetTouchRowHeight(d.height);
 		fill.height = resize.height = d.height;
 
 		d.height *= 5;
@@ -191,6 +192,8 @@ struct GoalListWindow : public Window {
 		/* Get column draw area. */
 		Rect r = wid->GetCurrentRect().Shrink(WidgetDimensions::scaled.framerect);
 		bool rtl = _current_text_dir == TD_RTL;
+		const int row_height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal));
+		r.top += (row_height - GetCharacterHeight(FontSize::Normal)) / 2;
 
 		int pos = -this->vscroll->GetPosition();
 		const int cap = this->vscroll->GetCapacity();
@@ -214,7 +217,7 @@ struct GoalListWindow : public Window {
 							}
 							break;
 					}
-					r.top += GetCharacterHeight(FontSize::Normal);
+					r.top += row_height;
 				}
 				pos++;
 				num++;

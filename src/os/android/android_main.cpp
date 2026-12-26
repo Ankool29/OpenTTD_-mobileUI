@@ -17,6 +17,7 @@
 #include <SDL3/SDL_system.h>
 #include <SDL3/SDL_version.h>
 #include <SDL3/SDL_locale.h>
+#include <SDL3/SDL_video.h>
 
 #include <android/log.h>
 #include <dlfcn.h>
@@ -282,4 +283,15 @@ int main(int argc, char *argv[])
 	int result = openttd_main(params);
 	AndroidLog(fmt::format("openttd_main returned {}", result));
 	return result;
+}
+
+/**
+ * Interface scale that gives finger-sized buttons on this screen, from its pixel density.
+ * @return The scale in percent (250 at 450 dpi, 333 at 600 dpi), or 0 when the density is unknown.
+ */
+int GetAndroidInterfaceScale()
+{
+	const float density = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
+	if (density <= 0.0f) return 0;
+	return static_cast<int>(density * 250.0f / 2.8125f + 0.5f);
 }

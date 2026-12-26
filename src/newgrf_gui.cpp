@@ -225,7 +225,7 @@ struct NewGRFParametersWindow : public Window {
 			}
 
 			case WID_NP_BACKGROUND:
-				this->line_height = std::max(SETTING_BUTTON_HEIGHT, GetCharacterHeight(FontSize::Normal)) + padding.height;
+				this->line_height = GetTouchRowHeight(std::max(SETTING_BUTTON_HEIGHT, GetCharacterHeight(FontSize::Normal)) + padding.height);
 
 				resize.width = 1;
 				fill.height = resize.height = this->line_height;
@@ -734,16 +734,16 @@ struct NewGRFWindow : public Window, NewGRFScanCallback {
 			case WID_NS_FILE_LIST:
 			{
 				Dimension d = maxdim(GetScaledSpriteSize(SPR_SQUARE), GetScaledSpriteSize(SPR_WARNING_SIGN));
-				fill.height = resize.height = std::max<uint>(d.height + 2U, GetCharacterHeight(FontSize::Normal));
-				size.height = std::max(size.height, padding.height + 6 * resize.height);
+				fill.height = resize.height = GetTouchRowHeight(std::max<uint>(d.height + 2U, GetCharacterHeight(FontSize::Normal)));
+				size.height = std::max(size.height, padding.height + (GetTouchRowHeight(0) > 0 ? 3 : 6) * resize.height);
 				break;
 			}
 
 			case WID_NS_AVAIL_LIST:
 			{
 				Dimension d = maxdim(GetScaledSpriteSize(SPR_SQUARE), GetScaledSpriteSize(SPR_WARNING_SIGN));
-				fill.height = resize.height = std::max<uint>(d.height + 2U, GetCharacterHeight(FontSize::Normal));
-				size.height = std::max(size.height, padding.height + 8 * resize.height);
+				fill.height = resize.height = GetTouchRowHeight(std::max<uint>(d.height + 2U, GetCharacterHeight(FontSize::Normal)));
+				size.height = std::max(size.height, padding.height + (GetTouchRowHeight(0) > 0 ? 3 : 8) * resize.height);
 				break;
 			}
 
@@ -2043,7 +2043,7 @@ struct SavePresetWindow : public Window {
 	{
 		switch (widget) {
 			case WID_SVP_PRESET_LIST: {
-				fill.height = resize.height = GetCharacterHeight(FontSize::Normal);
+				fill.height = resize.height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal));
 				size.height = 0;
 				for (uint i = 0; i < this->presets.size(); i++) {
 					Dimension d = GetStringBoundingBox(this->presets[i]);

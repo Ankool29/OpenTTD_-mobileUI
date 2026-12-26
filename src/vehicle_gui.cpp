@@ -700,6 +700,7 @@ using RefitOptions = std::map<CargoType, std::vector<RefitOption>, CargoTypeComp
 static void DrawVehicleRefitWindow(const RefitOptions &refits, const RefitOption *sel, uint pos, uint rows, uint delta, const Rect &r)
 {
 	Rect ir = r.Shrink(WidgetDimensions::scaled.matrix);
+	ir.top += (static_cast<int>(delta) - static_cast<int>(WidgetDimensions::scaled.matrix.Vertical()) - GetCharacterHeight(FontSize::Normal)) / 2;
 	uint current = 0;
 
 	bool rtl = _current_text_dir == TD_RTL;
@@ -989,8 +990,8 @@ struct RefitWindow : public Window {
 	{
 		switch (widget) {
 			case WID_VR_MATRIX:
-				fill.height = resize.height = GetCharacterHeight(FontSize::Normal) + padding.height;
-				size.height = resize.height * 8;
+				fill.height = resize.height = GetTouchRowHeight(GetCharacterHeight(FontSize::Normal) + padding.height);
+				size.height = (GetTouchRowHeight(0) > 0 ? 5 : 8) * resize.height;
 				break;
 
 			case WID_VR_VEHICLE_PANEL_DISPLAY:

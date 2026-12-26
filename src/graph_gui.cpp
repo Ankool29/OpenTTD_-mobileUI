@@ -1308,8 +1308,8 @@ struct BaseCargoGraphWindow : BaseGraphWindow {
 			size = maxdim(d, size);
 		}
 
-		this->line_height = size.height;
-		size.height = this->line_height * 11; /* Default number of cargo types in most climates. */
+		this->line_height = GetTouchRowHeight(size.height);
+		size.height = this->line_height * (GetTouchRowHeight(0) > 0 ? 6 : 11); /* Default number of cargo types in most climates. */
 		resize.width = 0;
 		fill.height = resize.height = this->line_height;
 	}
@@ -1349,7 +1349,7 @@ struct BaseCargoGraphWindow : BaseGraphWindow {
 			GfxFillRect(cargo.Shrink(WidgetDimensions::scaled.bevel), pc);
 
 			/* Cargo name */
-			DrawString(text.Indent(this->legend_width + WidgetDimensions::scaled.hsep_normal, rtl), GetString(STR_GRAPH_CARGO_PAYMENT_CARGO, cs->name));
+			DrawString(text.Indent(this->legend_width + WidgetDimensions::scaled.hsep_normal, rtl).CentreToHeight(GetCharacterHeight(FontSize::Small)), GetString(STR_GRAPH_CARGO_PAYMENT_CARGO, cs->name));
 
 			line = line.Translate(0, this->line_height);
 		}
